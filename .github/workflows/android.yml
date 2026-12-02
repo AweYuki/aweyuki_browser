@@ -5,6 +5,9 @@ on:
 
 permissions:
   contents: read
+  actions: read
+
+concurrency: chromium-android-baseline
 
 jobs:
   baseline:
@@ -49,6 +52,17 @@ jobs:
             exit 1
           fi
           printf 'BUILD_ROOT=%s\n' "$build_root" >> "$GITHUB_ENV"
+
+      - name: Move public runner temp onto build volume
+        if: ${{ !github.event.repository.private }}
+        shell: bash
+        run: |
+          mountpoint -q "$BUILD_ROOT"
+          mkdir "$BUILD_ROOT/runner-temp"
+          cp -a "$RUNNER_TEMP/." "$BUILD_ROOT/runner-temp/"
+          sudo mount --bind "$BUILD_ROOT/runner-temp" "$RUNNER_TEMP"
+          test "$(stat -c %d "$RUNNER_TEMP")" = "$(stat -c %d "$BUILD_ROOT")"
+          df -h "$RUNNER_TEMP"
 
       - name: Fetch pinned Chromium and depot tools
         shell: bash
@@ -124,10 +138,38 @@ jobs:
 
       - name: Save compiler cache checkpoint
         if: steps.compile.outputs.checkpoint == 'true'
+        env:
+          CHECKPOINT_KEY: chromium-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ci/chromium.lock', 'ci/baseline.gn') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          used=$(gh api "repos/$GITHUB_REPOSITORY/actions/cache/usage" --jq .active_caches_size_in_bytes)
+          checkpoint=$(du --apparent-size --block-size=1 -s "$CCACHE_DIR" | cut -f1)
+          df -h "$RUNNER_TEMP" "$CCACHE_DIR"
+          if (( used + checkpoint >= 9500000000 )); then
+            printf 'Skipping cache upload: %s bytes in use plus %s bytes in checkpoint would exceed the local 9.5 GB guard.\n' "$used" "$checkpoint" >&2
+            exit 1
+          fi
+          printf 'CHECKPOINT_KEY=%s\n' "$CHECKPOINT_KEY" >> "$GITHUB_ENV"
+
+      - name: Upload compiler cache checkpoint
+        if: steps.compile.outputs.checkpoint == 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ env.CCACHE_DIR }}
-          key: chromium-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ci/chromium.lock', 'ci/baseline.gn') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ${{ env.CHECKPOINT_KEY }}
+
+      - name: Verify compiler cache was saved
+        if: steps.compile.outputs.checkpoint == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          bytes=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/caches" \
+            -f ref="$GITHUB_REF" -f key="$CHECKPOINT_KEY" \
+            --jq '.actions_caches[0].size_in_bytes // 0')
+          test "$bytes" -gt 0
+          printf 'Verified checkpoint size: %s bytes.\n' "$bytes"
 
       - name: Record baseline build metadata
         if: steps.compile.outputs.checkpoint != 'true'
