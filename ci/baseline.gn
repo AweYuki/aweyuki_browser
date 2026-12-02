@@ -6,4 +6,5 @@ is_chrome_branded = false
 use_remoteexec = false
 use_siso = false
 cc_wrapper = "ccache"
+use_clang_modules = false
 symbol_level = 0

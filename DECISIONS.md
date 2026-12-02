@@ -10,6 +10,7 @@
 - [Lượt CI thứ hai](https://github.com/AweYuki/aweyuki_browser/actions/runs/45029200804) chạy qua hooks và `gn gen`, nhưng Siso thiếu `v8/tools/builtins-pgo/profiles/x64.profile`. Bật `checkout_pgo_profiles` để các hook upstream tải profile đúng revision; giữ cấu hình tối ưu hóa của baseline.
 - [Lượt CI thứ ba](https://github.com/AweYuki/aweyuki_browser/actions/runs/45030521416) biên dịch tới 58.759/115.416 tác vụ trước khi chạm giới hạn 6 giờ; không có APK. Thử Ninja + `ccache` thay vì lưu toàn bộ cây build. Dừng biên dịch sau 5 giờ để lưu cache giới hạn 7 GB. Cache chỉ giữ kết quả C/C++ phù hợp, không giữ Java, Rust hoặc link; cần xác minh số hit và tiến độ ở lượt tiếp theo trước khi kết luận cách này đủ.
 - [Checkpoint đầu](https://github.com/AweYuki/aweyuki_browser/actions/runs/46783639675) dừng ở khoảng 56.117/90.341 tác vụ Ninja và lưu 148.724.058 byte. Chỉ 7.459/44.858 lượt gọi compiler đủ điều kiện cache. Lượt tiếp giữ nguyên khóa restore và bật thống kê chi tiết để đo khả năng tái sử dụng và lý do bỏ qua cache; không coi checkpoint là APK.
+- [Lượt khôi phục cache](https://github.com/AweYuki/aweyuki_browser/actions/runs/46823530575) có 7.459 hit, nhưng không thể cache 37.846 lượt gọi do Clang modules và dừng ở 56.568/90.341 tác vụ. Thử `use_clang_modules = false` để dùng header theo cách thông thường, không bật cache sloppiness. Thay đổi GN tự tạo không gian cache mới; giữ PGO và các cơ chế bảo vệ. Dùng cùng GN args cho các so sánh baseline và bản thử.
 
 ## Cổng còn mở
 
