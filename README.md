@@ -8,6 +8,8 @@ Workflow `.github/workflows/android.yml` chạy thủ công. Trong repo public, 
 
 `ci/chromium.lock` ghim tag, commit Chromium và commit `depot_tools`; `ci/baseline.gn` là cấu hình release không branding Chrome. Workflow lấy phụ thuộc theo `DEPS`, build `//chrome/android:chrome_public_apk` và lưu APK, checksum, GN args và metadata run với thời hạn 7 ngày nếu thành công.
 
+Mỗi lượt biên dịch tối đa 5 giờ. Nếu chưa xong, workflow lưu cache C/C++ tối đa 7 GB và không đăng APK. Chạy lại workflow trên cùng nhánh để khôi phục cache; xem số cache hit trong log. Chỉ mục Artifacts có `chromium-android-arm64-baseline` mới xác nhận có APK.
+
 Baseline giữ package và khóa debug mặc định của upstream, chỉ dùng trên máy thử. Bản phân phối nội bộ sau đó cần package ID riêng, khóa test ổn định lưu ngoài Git, và `versionCode` tăng cho lần cài đè. Không coi việc chuyển từ package baseline sang package riêng là kiểm thử cập nhật.
 
 ## Xác minh trên Android ARM64 thật

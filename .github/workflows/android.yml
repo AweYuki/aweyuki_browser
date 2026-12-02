@@ -78,19 +78,59 @@ jobs:
           gclient sync --no-history --nohooks
           test "$(git -C src rev-parse HEAD)" = "$CHROMIUM_COMMIT"
 
-      - name: Build unmodified ARM64 Chromium
+      - name: Prepare Chromium and ccache
         shell: bash
         run: |
           cd "$BUILD_ROOT/chromium/src"
           build/install-build-deps.sh --android --no-prompt
+          sudo apt-get install -y --no-install-recommends ccache
           gclient runhooks
           mkdir -p out/Baseline
           cp "$GITHUB_WORKSPACE/ci/baseline.gn" out/Baseline/args.gn
           gn gen out/Baseline --fail-on-unused-args
-          autoninja -C out/Baseline chrome_public_apk
+          printf 'CCACHE_DIR=%s\n' "$BUILD_ROOT/ccache" >> "$GITHUB_ENV"
+
+      - name: Restore compiler cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: chromium-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ci/chromium.lock', 'ci/baseline.gn') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: chromium-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ci/chromium.lock', 'ci/baseline.gn') }}-
+
+      - name: Build unmodified ARM64 Chromium
+        id: compile
+        shell: bash
+        env:
+          CCACHE_MAXSIZE: 7G
+          CCACHE_COMPILERCHECK: content
+        run: |
+          cd "$BUILD_ROOT/chromium/src"
+          ccache --version
+          ccache --zero-stats
+          status=0
+          timeout --signal=INT --kill-after=30s 5h \
+            autoninja -C out/Baseline chrome_public_apk || status=$?
+          ccache --show-stats
+          du -sh "$CCACHE_DIR"
           git diff --exit-code HEAD --
+          case "$status" in
+            0) test -s out/Baseline/apks/ChromePublic.apk ;;
+            124)
+              printf 'Compiler cache checkpoint only; no APK produced.\n'
+              printf 'checkpoint=true\n' >> "$GITHUB_OUTPUT"
+              ;;
+            *) exit "$status" ;;
+          esac
+
+      - name: Save compiler cache checkpoint
+        if: steps.compile.outputs.checkpoint == 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: chromium-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ci/chromium.lock', 'ci/baseline.gn') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Record baseline build metadata
+        if: steps.compile.outputs.checkpoint != 'true'
         shell: bash
         run: |
           cd "$BUILD_ROOT/chromium/src"
@@ -104,6 +144,7 @@ jobs:
             "${ImageOS:-unknown}" "${ImageVersion:-unknown}" > build-info.txt
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: steps.compile.outputs.checkpoint != 'true'
         with:
           name: chromium-android-arm64-baseline
           path: ${{ runner.temp }}/baseline-artifact/

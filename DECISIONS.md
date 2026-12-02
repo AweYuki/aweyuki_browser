@@ -8,6 +8,7 @@
 
 - [Lượt CI đầu](https://github.com/AweYuki/aweyuki_browser/actions/runs/45027367179) đạt 101 GiB trống và tải xong cây nguồn, nhưng hook DevTools dừng vì thiếu `python3_bin_reldir.txt`. Workflow gọi `ensure_bootstrap` và kiểm tra Python của `depot_tools` trước khi chạy hook, không bật lại tự cập nhật hoặc đổi commit đã ghim.
 - [Lượt CI thứ hai](https://github.com/AweYuki/aweyuki_browser/actions/runs/45029200804) chạy qua hooks và `gn gen`, nhưng Siso thiếu `v8/tools/builtins-pgo/profiles/x64.profile`. Bật `checkout_pgo_profiles` để các hook upstream tải profile đúng revision; giữ cấu hình tối ưu hóa của baseline.
+- [Lượt CI thứ ba](https://github.com/AweYuki/aweyuki_browser/actions/runs/45030521416) biên dịch tới 58.759/115.416 tác vụ trước khi chạm giới hạn 6 giờ; không có APK. Thử Ninja + `ccache` thay vì lưu toàn bộ cây build. Dừng biên dịch sau 5 giờ để lưu cache giới hạn 7 GB. Cache chỉ giữ kết quả C/C++ phù hợp, không giữ Java, Rust hoặc link; cần xác minh số hit và tiến độ ở lượt tiếp theo trước khi kết luận cách này đủ.
 
 ## Cổng còn mở
 

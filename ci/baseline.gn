@@ -4,4 +4,6 @@ is_debug = false
 is_official_build = true
 is_chrome_branded = false
 use_remoteexec = false
+use_siso = false
+cc_wrapper = "ccache"
 symbol_level = 0
