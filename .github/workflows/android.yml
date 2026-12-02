@@ -110,7 +110,7 @@ jobs:
           status=0
           timeout --signal=INT --kill-after=30s 5h \
             autoninja -C out/Baseline chrome_public_apk || status=$?
-          ccache --show-stats
+          ccache --show-stats --verbose
           du -sh "$CCACHE_DIR"
           git diff --exit-code HEAD --
           case "$status" in
