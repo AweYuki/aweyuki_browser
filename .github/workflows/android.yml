@@ -102,6 +102,9 @@ jobs:
           mkdir -p out/Baseline
           cp "$GITHUB_WORKSPACE/ci/baseline.gn" out/Baseline/args.gn
           gn gen out/Baseline --fail-on-unused-args
+          # The Android WebApps target includes this generated header indirectly.
+          autoninja -C out/Baseline gen/components/paint_preview/buildflags/buildflags.h
+          test -s out/Baseline/gen/components/paint_preview/buildflags/buildflags.h
           printf 'CCACHE_DIR=%s\n' "$BUILD_ROOT/ccache" >> "$GITHUB_ENV"
 
       - name: Restore compiler cache

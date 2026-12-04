@@ -12,6 +12,7 @@
 - [Checkpoint đầu](https://github.com/AweYuki/aweyuki_browser/actions/runs/46783639675) dừng ở khoảng 56.117/90.341 tác vụ Ninja và lưu 148.724.058 byte. Chỉ 7.459/44.858 lượt gọi compiler đủ điều kiện cache. Lượt tiếp giữ nguyên khóa restore và bật thống kê chi tiết để đo khả năng tái sử dụng và lý do bỏ qua cache; không coi checkpoint là APK.
 - [Lượt khôi phục cache](https://github.com/AweYuki/aweyuki_browser/actions/runs/46823530575) có 7.459 hit, nhưng không thể cache 37.846 lượt gọi do Clang modules và dừng ở 56.568/90.341 tác vụ. Thử `use_clang_modules = false` để dùng header theo cách thông thường, không bật cache sloppiness. Thay đổi GN tự tạo không gian cache mới; giữ PGO và các cơ chế bảo vệ. Dùng cùng GN args cho các so sánh baseline và bản thử.
 - [Lượt tắt Clang modules](https://github.com/AweYuki/aweyuki_browser/actions/runs/46872486143) cache được 37.500/37.520 lượt gọi compiler (99,95%), nhưng action không lưu được cache 2,3 GB vì hết chỗ trên phân vùng tạm mặc định. Chuyển thư mục tạm của runner public sang ổ build, kiểm tra dung lượng cache trước khi upload và xác minh khóa cache qua API sau khi lưu; không dựa vào trạng thái xanh của action.
+- [Lượt dùng cache 5,37 GB](https://github.com/AweYuki/aweyuki_browser/actions/runs/47222735916) dùng lại 66.853 kết quả nhưng dừng vì header `components/paint_preview/buildflags/buildflags.h` chưa được sinh khi build Android WebApps. Chạy riêng target sinh header trước khi biên dịch APK, không sửa source upstream hoặc đổi khóa cache.
 
 ## Cổng còn mở
 
