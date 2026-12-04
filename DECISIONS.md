@@ -18,7 +18,7 @@
 
 | Hạng mục | Trạng thái và lựa chọn |
 |---|---|
-| Baseline ARM64 | Chưa có APK được xác minh. Workflow public thử runner miễn phí; cần máy Android ARM64 thật để chạy smoke test khi có APK. |
+| Baseline ARM64 | [Build thành công trên runner miễn phí](https://github.com/AweYuki/aweyuki_browser/actions/runs/47235270292/artifacts/15794008195). Đã tải `ChromePublic.apk` (310.635.908 byte), đối chiếu SHA-256 với manifest và xác nhận ABI `arm64-v8a`; chưa có máy thật để thử cài, mở trang hoặc cài đè. |
 | Profile | Chưa thử. Dùng profile thường riêng của Chromium, không thay bằng ẩn danh hoặc chỉ phân vùng cookie theo site. Cờ `kAndroidMultiprofile` mặc định tắt tại revision này; cần kiểm tra vòng đời trên máy thật trước khi thêm UI. |
 | MV3 local | Chưa thử. Revision tách hỗ trợ extension core của Desktop Android khỏi Android thông thường. Chỉ thêm luồng chọn và xác nhận gói local khi runtime, installer và ranh giới quyền đã được kiểm chứng. |
 | Chrome Web Store | Chưa xác lập đường cài được hỗ trợ cho Android bên thứ ba. [Hướng dẫn của Google](https://support.google.com/chrome_webstore/answer/2664769) cho điện thoại là Add to Desktop. Nếu không qua cổng, ghi không đạt và tiếp tục mốc MV3 local riêng; không giả danh desktop hoặc bỏ xác minh. |

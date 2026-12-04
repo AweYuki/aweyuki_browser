@@ -1,6 +1,6 @@
 # Aweyuki Browser
 
-Mốc hiện tại: chuẩn bị build Chromium Android ARM64 nguyên bản. Repo public chỉ chứa cấu hình và tài liệu; chưa có APK, patch extension hoặc giao diện profile.
+Mốc hiện tại: đã build [APK Chromium Android ARM64 nguyên bản](https://github.com/AweYuki/aweyuki_browser/actions/runs/47235270292/artifacts/15794008195) trên GitHub Actions. Tải artifact và giải nén `ChromePublic.apk`. Chưa thử trên máy thật; chưa có patch extension hoặc giao diện nhiều profile.
 
 ## Build baseline
 
